@@ -1,0 +1,222 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<groupId>me.lauriichan.songsofsyx.maven</groupId>
+	<artifactId>syxmodsetup</artifactId>
+	<version>1.0.0</version>
+	<packaging>maven-plugin</packaging>
+
+	<properties>
+		<maven.compiler.source>17</maven.compiler.source>
+		<maven.compiler.target>17</maven.compiler.target>
+		<project.maven.api.version>3.10.3</project.maven.api.version>
+		<project.maven.plugin.version>3.16.0</project.maven.plugin.version>
+	</properties>
+
+	<licenses>
+		<license>
+			<name>Apache-2.0 License</name>
+			<url>https://github.com/Lauriichan/SyxModSetup/blob/master/LICENSE</url>
+		</license>
+	</licenses>
+	<url>https://github.com/Lauriichan/SyxModSetup</url>
+	<profiles>
+		<profile>
+			<id>release</id>
+			<distributionManagement>
+				<repository>
+					<id>lauriichan</id>
+					<name>Lauriichan Maven Repository (Release)</name>
+					<url>https://maven.lauriichan.me/release</url>
+				</repository>
+			</distributionManagement>
+		</profile>
+	</profiles>
+
+	<repositories>
+		<repository>
+			<id>spongepowered</id>
+			<url>https://repo.spongepowered.org/maven/</url>
+		</repository>
+		<repository>
+			<id>lauriichan</id>
+			<name>Lauriichan Maven Repository (Release)</name>
+			<url>https://maven.lauriichan.me/release</url>
+		</repository>
+	</repositories>
+
+	<dependencies>
+		<dependency>
+			<groupId>me.lauriichan.laylib</groupId>
+			<artifactId>json</artifactId>
+			<version>0.4.2</version>
+		</dependency>
+
+		<!-- MixinLoader -->
+		<dependency>
+			<groupId>net.fabricmc</groupId>
+			<artifactId>access-widener</artifactId>
+			<version>2.1.0</version>
+		</dependency>
+		<dependency>
+			<groupId>me.lauriichan.songsofsyx.mixinloader</groupId>
+			<artifactId>mixinloader-api</artifactId>
+			<version>1.0.0</version>
+			<exclusions>
+				<exclusion>
+					<groupId>*</groupId>
+					<artifactId>*</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
+
+		<!-- SQLite -->
+		<dependency>
+			<groupId>org.jooq</groupId>
+			<artifactId>jooq</artifactId>
+			<version>3.19.16</version>
+		</dependency>
+		<dependency>
+			<groupId>org.xerial</groupId>
+			<artifactId>sqlite-jdbc</artifactId>
+			<version>3.53.4.0</version>
+		</dependency>
+
+		<!-- Steam -->
+		<dependency>
+			<groupId>net.java.dev.jna</groupId>
+			<artifactId>jna</artifactId>
+			<version>5.18.1</version>
+		</dependency>
+		<dependency>
+			<groupId>net.java.dev.jna</groupId>
+			<artifactId>jna-platform</artifactId>
+			<version>5.18.1</version>
+		</dependency>
+
+		<!-- ASM -->
+		<dependency>
+			<groupId>org.ow2.asm</groupId>
+			<artifactId>asm</artifactId>
+			<version>9.11.1</version>
+		</dependency>
+
+		<!-- Plexus -->
+		<dependency>
+			<groupId>org.codehaus.plexus</groupId>
+			<artifactId>plexus-utils</artifactId>
+			<version>4.0.0</version>
+		</dependency>
+
+		<!-- Maven -->
+		<dependency>
+			<groupId>org.apache.maven</groupId>
+			<artifactId>maven-plugin-api</artifactId>
+			<version>${project.maven.api.version}</version>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.maven</groupId>
+			<artifactId>maven-core</artifactId>
+			<version>${project.maven.api.version}</version>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.apache.maven.plugin-tools</groupId>
+			<artifactId>maven-plugin-annotations</artifactId>
+			<version>${project.maven.plugin.version}</version>
+			<scope>provided</scope>
+		</dependency>
+	</dependencies>
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.16.0</version>
+				<configuration>
+					<proc>none</proc>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.eclipse.sisu</groupId>
+				<artifactId>sisu-maven-plugin</artifactId>
+				<version>1.1.2</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>main-index</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-plugin-plugin</artifactId>
+				<version>${project.maven.plugin.version}</version>
+				<configuration>
+					<goalPrefix>syxmixinloader</goalPrefix>
+					<skipErrorNoDescriptorsFound>true</skipErrorNoDescriptorsFound>
+				</configuration>
+				<executions>
+					<execution>
+						<id>mojo-descriptor</id>
+						<goals>
+							<goal>descriptor</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>help-goal</id>
+						<goals>
+							<goal>helpmojo</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<version>3.7.1</version>
+				<executions>
+					<execution>
+						<id>extract-steam-binaries</id>
+						<goals>
+							<goal>unpack</goal>
+						</goals>
+						<configuration>
+							<artifactItems>
+								<artifactItem>
+									<groupId>com.code-disaster.steamworks4j</groupId>
+									<artifactId>steamworks4j</artifactId>
+									<version>1.10.0</version>
+									<includes>steam_api64.dll</includes>
+									<outputDirectory>${project.build.outputDirectory}/win32-x86-64</outputDirectory>
+								</artifactItem>
+								<artifactItem>
+									<groupId>com.code-disaster.steamworks4j</groupId>
+									<artifactId>steamworks4j</artifactId>
+									<version>1.10.0</version>
+									<includes>libsteam_api.so</includes>
+									<outputDirectory>${project.build.outputDirectory}/linux-x86-64</outputDirectory>
+								</artifactItem>
+								<artifactItem>
+									<groupId>com.code-disaster.steamworks4j</groupId>
+									<artifactId>steamworks4j</artifactId>
+									<version>1.10.0</version>
+									<includes>libsteam_api.dylib</includes>
+									<outputDirectory>${project.build.outputDirectory}/darwin</outputDirectory>
+								</artifactItem>
+							</artifactItems>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-site-plugin</artifactId>
+				<version>${project.maven.plugin.version}</version>
+			</plugin>
+		</plugins>
+	</build>
+</project>

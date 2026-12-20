@@ -1,0 +1,19 @@
+package $PACKAGE;;
+
+import me.lauriichan.songsofsyx.mixin.api.ILibraryLoader;
+import me.lauriichan.songsofsyx.mixin.api.IMixinActivator;
+import me.lauriichan.songsofsyx.mixin.api.IMixinAgentAccess;
+import me.lauriichan.songsofsyx.mixin.api.IMod;
+
+public class ModLibraryLoader implements IMixinActivator {
+
+    @Override
+    public void load(IMod mod, ILibraryLoader libraryLoader, IMixinAgentAccess agentAccess) {
+#if VERSIONIZED_LIBRARIES
+        libraryLoader.addJarsToClasspath(mod.versionDirectory().resolve("libraries"));
+#else
+        libraryLoader.addJarsToClasspath(mod.directory().resolve("libraries"));
+#fi
+    }
+
+}
