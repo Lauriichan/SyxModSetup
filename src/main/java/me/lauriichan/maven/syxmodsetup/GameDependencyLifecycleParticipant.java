@@ -70,9 +70,10 @@ public class GameDependencyLifecycleParticipant extends AbstractMavenLifecyclePa
             LOGGER.warn("[MixinLoader] Found game jar '%s' for project '%s'".formatted(gameJar, project.getId()));
             try {
                 Dependency newDependency = patchGameJar(session, project, gameDependency, gameJar);
-                if (gameDependency != newDependency) {
-                    project.getDependencies().add(newDependency);
+                if (gameDependency == newDependency) {
+                    project.getDependencies().remove(gameDependency);
                 }
+                project.getDependencies().add(0, newDependency);
                 LOGGER.info("[MixinLoader] Using patched game jar '%s' for project '%s'".formatted(newDependency.getSystemPath(), project.getId()));
             } catch (Throwable exception) {
                 LOGGER.warn("[MixinLoader] Failed to patch game jar '%s' for project '%s'".formatted(gameJar.toString(), project.getId()), exception);
